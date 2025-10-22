@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/xuri/excelize/v2"
 )
@@ -41,7 +42,20 @@ func readExcel(src string, sep rune, sheetIndex int) error {
 	return nil
 }
 
+func checkPath(s string) bool {
+	if !strings.HasSuffix(s, ".xlsx") {
+		return false
+	}
+	fs, err := os.Stat(s)
+	return err == nil && !fs.IsDir()
+}
+
 func run(src string, sheetIndex int) int {
+	if !checkPath(src) {
+		fmt.Println("invalid path:", src)
+		return 1
+	}
+
 	err := readExcel(src, '\t', sheetIndex)
 	if err != nil {
 		fmt.Println(err)
